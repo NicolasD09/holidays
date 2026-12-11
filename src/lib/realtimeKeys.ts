@@ -54,6 +54,6 @@ export function keysFor(
         ...perCategory((id) => ['category', id]),
       ]
     case 'comments':
-      return [['trip', tripId, 'comments']]
+      return [qk.comments(tripId)]
   }
 }

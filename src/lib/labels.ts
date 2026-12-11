@@ -369,6 +369,16 @@ export const labels = {
     },
   },
 
+  comments: {
+    toggle: (count: number) =>
+      count === 0 ? '💬 Commenter' : count === 1 ? '💬 1 commentaire' : `💬 ${count} commentaires`,
+    inputLabel: (title: string) => `Ton commentaire sur ${title}`,
+    placeholder: 'Ton commentaire',
+    send: 'Envoyer',
+    delete: 'Supprimer',
+    formerParticipant: 'Ancien participant',
+  },
+
   hub: {
     /**
      * Bandeau de progression. Aucune formulation ne doit suggérer du retard :

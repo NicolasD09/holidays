@@ -704,8 +704,55 @@ reset role;
 select chk_egal('temps réel · tables publiées',
   (select string_agg(tablename::text, ',' order by tablename::text)
    from pg_publication_tables where pubname = 'supabase_realtime'),
-  'availabilities,decisions,options,participants,votes');
+  'availabilities,comments,decisions,options,participants,votes');
 set role authenticated;
+
+-- ═══════════════════════════════════ commentaires (sprint 8)
+-- Marie organise, Thomas participe, l'intrus a son propre sondage.
+
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+select app_create_trip('Commentaires', '💬', 'Marie') as c8 \gset
+select set_config('t.ktrip', (:'c8')::json->>'trip_id', false),
+       set_config('t.kmarie', (:'c8')::json->>'participant_id', false),
+       set_config('t.kslug', (:'c8')::json->>'slug', false) \gset
+insert into options (trip_id, category_id, title, created_by, position)
+select trip_id, id, 'Lisbonne', current_setting('t.kmarie')::uuid, 0
+from categories where trip_id = current_setting('t.ktrip')::uuid;
+select set_config('t.kopt', (select id::text from options
+        where trip_id = current_setting('t.ktrip')::uuid), false) \gset
+
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';
+select set_config('t.kthomas',
+  app_join_trip(current_setting('t.kslug'), 'Thomas')::json->>'participant_id', false) \gset
+
+select chk_lignes('commentaires · un participant commente',
+  format('insert into comments (trip_id, option_id, participant_id, body) values (%L, %L, %L, ''Top'')',
+    current_setting('t.ktrip'), current_setting('t.kopt'), current_setting('t.kthomas')), 1);
+select chk_refuse('commentaires · signer pour un autre',
+  format('insert into comments (trip_id, option_id, participant_id, body) values (%L, %L, %L, ''Faux'')',
+    current_setting('t.ktrip'), current_setting('t.kopt'), current_setting('t.kmarie')));
+select chk_refuse('commentaires · proposition d''un autre sondage',
+  format('insert into comments (trip_id, option_id, participant_id, body) values (%L, %L, %L, ''Ailleurs'')',
+    current_setting('t.ktrip'), current_setting('t.opt1'), current_setting('t.kthomas')));
+
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+insert into comments (trip_id, option_id, participant_id, body)
+values (current_setting('t.ktrip')::uuid, current_setting('t.kopt')::uuid,
+        current_setting('t.kmarie')::uuid, 'Oui');
+
+set request.jwt.claim.sub = 'cccccccc-0000-4000-8000-000000000003';
+select chk_egal('commentaires · l''intrus ne lit rien',
+  (select count(*) from comments where trip_id = current_setting('t.ktrip')::uuid), 0::bigint);
+
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';
+select chk_lignes('commentaires · supprimer celui d''un autre',
+  format('delete from comments where participant_id = %L', current_setting('t.kmarie')), 0);
+select chk_refuse('commentaires · pas de réécriture',
+  format('update comments set body = ''Autre'' where participant_id = %L', current_setting('t.kthomas')));
+
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+select chk_lignes('commentaires · l''organisatrice supprime celui d''un autre',
+  format('delete from comments where participant_id = %L', current_setting('t.kthomas')), 1);
 
 -- ═══════════════════════════════════ verdict
 

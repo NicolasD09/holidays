@@ -31,6 +31,8 @@ const messages: Record<string, string> = {
   invalid_vote_value: 'Ce vote n’est pas valide pour cette catégorie.',
   max_choices_reached: 'Tu as déjà utilisé tous tes choix ici. Retire-en un pour en ajouter un autre.',
 
+  comments_body_check: 'Un commentaire fait entre 1 et 1000 caractères.',
+
   blind_mode_active: 'Vote d’abord : les résultats s’affichent ensuite.',
 
   invalid_date_window:

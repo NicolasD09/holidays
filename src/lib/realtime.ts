@@ -5,7 +5,14 @@ import { keysFor, type RealtimeChange, type RealtimeTable } from '@/lib/realtime
 import { supabase } from '@/lib/supabase'
 
 /** Les tables publiées (migrations 10 et suivantes). */
-const TABLES: RealtimeTable[] = ['votes', 'options', 'availabilities', 'participants', 'decisions']
+const TABLES: RealtimeTable[] = [
+  'votes',
+  'options',
+  'availabilities',
+  'participants',
+  'decisions',
+  'comments',
+]
 
 /** Peindre un calendrier émet un événement par jour : on les regroupe. */
 const COALESCE_MS = 250

@@ -21,6 +21,7 @@ export type Participant = Tables<'participants'>
 export type Category = Tables<'categories'>
 export type Option = Tables<'options'>
 export type Vote = Tables<'votes'>
+export type Comment = Tables<'comments'>
 export type Availability = Tables<'availabilities'>
 /**
  * Une ligne de `budget_answers`. La RLS n'en renvoie jamais qu'une : la

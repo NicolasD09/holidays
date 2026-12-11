@@ -27,10 +27,12 @@ import { AvailabilityList } from '@/features/voting/components/AvailabilityList'
 import { BudgetPanel } from '@/features/voting/components/BudgetPanel'
 import { CategoryDecision } from '@/features/voting/components/CategoryDecision'
 import { CategoryNav } from '@/features/voting/components/CategoryNav'
+import { CommentThread } from '@/features/voting/components/CommentThread'
 import { isChoiceMode, remainingChoices } from '@/features/voting/components/choice-modes'
 import { OptionCard } from '@/features/voting/components/OptionCard'
 import { WindowRanking } from '@/features/voting/components/WindowRanking'
 import { useAvailability } from '@/features/voting/hooks/useAvailability'
+import { useComments } from '@/features/voting/hooks/useComments'
 import { useVote } from '@/features/voting/hooks/useVote'
 import { toUserMessage } from '@/lib/errors'
 import { labels } from '@/lib/labels'
@@ -106,6 +108,7 @@ export function CategoryPage() {
 
   const vote = useVote(categoryId, preview.trip_id, category?.vote_mode ?? 'approval')
   const paint = useAvailability(categoryId, preview.trip_id, participant.id)
+  const comments = useComments(preview.trip_id, participant.id, hasOptions)
   const [announcement, setAnnouncement] = useState('')
   const [frozenOrder, setFrozenOrder] = useState<string[] | null>(null)
   /*
@@ -482,6 +485,17 @@ export function CategoryPage() {
                     proposedBy={nameOf(option.created_by, participants.data ?? [])}
                     disabled={closed || (capReached && !selected)}
                     onVote={(value) => onVote(option, value)}
+                    footer={
+                      <CommentThread
+                        optionTitle={option.title}
+                        comments={comments.byOption.get(option.id) ?? []}
+                        participants={participants.data ?? []}
+                        meId={participant.id}
+                        isOrganizer={participant.is_organizer}
+                        onSend={(body) => comments.add.mutateAsync({ optionId: option.id, body })}
+                        onDelete={(id) => comments.remove.mutate(id)}
+                      />
+                    }
                   />
                 </li>
               )
@@ -502,6 +516,12 @@ export function CategoryPage() {
       {create.isError ? (
         <p role="alert" className="text-sm text-no">
           {toUserMessage(create.error)}
+        </p>
+      ) : null}
+
+      {comments.add.isError || comments.remove.isError ? (
+        <p role="alert" className="text-sm text-no">
+          {toUserMessage(comments.add.error ?? comments.remove.error)}
         </p>
       ) : null}
 

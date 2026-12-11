@@ -44,6 +44,16 @@ test.describe('temps réel', () => {
     await oui.click()
     await expect.poll(() => score.count(), LIVE).toBeGreaterThan(0)
 
+    // Un commentaire de Marie apparaît chez Thomas.
+    const filMarie = carte(pageMarie, 'Lisbonne')
+    await filMarie.getByRole('button', { name: labels.comments.toggle(0) }).click()
+    await filMarie.getByRole('textbox').fill('On y va !')
+    await filMarie.getByRole('button', { name: labels.comments.send }).click()
+    const compteur = carte(pageThomas, 'Lisbonne').getByRole('button', {
+      name: labels.comments.toggle(1),
+    })
+    await expect.poll(() => compteur.count(), LIVE).toBe(1)
+
     // Retaper le bouton retire le vote : un DELETE, que Supabase ne filtre pas.
     await oui.click()
     await expect.poll(() => score.count(), LIVE).toBe(0)
