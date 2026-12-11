@@ -35,5 +35,6 @@ export const qk = {
    */
   myBudget: (categoryId: string) => ['category', categoryId, 'my-budget'] as const,
   budgetSummary: (categoryId: string) => ['category', categoryId, 'budget-summary'] as const,
-  comments: (optionId: string) => ['option', optionId, 'comments'] as const,
+  /** Tous les commentaires du sondage, regroupés par proposition côté client. */
+  comments: (tripId: string) => ['trip', tripId, 'comments'] as const,
 } as const

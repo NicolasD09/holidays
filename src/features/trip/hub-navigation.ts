@@ -72,16 +72,37 @@ export function countDone(
 }
 
 /**
- * Les prénoms de ceux qui n'ont pas encore tout traité, hors soi-même.
- *
- * Purement informatif : le hub ne les affiche que lorsque le lecteur est
- * lui-même à jour, et sans jamais suggérer de retard. Aucun bouton de
- * relance ici — c'est le sprint 8, et il obéit à RM-15.
+ * Qui a tout traité, et qui pas encore — soi compris.
  *
  * **Le budget n'y compte jamais.** On ignore qui a donné son montant, et c'est
  * voulu : « impossible de relancer nominativement sur le budget » est le prix
  * accepté de la sincérité (ADR-006). Le compter ici nommerait tout le monde,
- * toujours, faute de savoir.
+ * toujours, faute de savoir. Sans autre catégorie, les deux listes sont vides.
+ */
+export function splitParticipation(
+  categories: Category[],
+  progress: TripProgress,
+  participants: Participant[],
+): { answered: Participant[]; missing: Participant[] } {
+  const relevant = categories.filter(
+    (category) => category.vote_mode !== 'amount' && isRelevant(category, progress),
+  )
+  const answered: Participant[] = []
+  const missing: Participant[] = []
+  if (relevant.length === 0) return { answered, missing }
+
+  for (const participant of participants) {
+    const done = relevant.every((category) =>
+      progress[category.id]?.voterIds.includes(participant.id),
+    )
+    ;(done ? answered : missing).push(participant)
+  }
+  return { answered, missing }
+}
+
+/**
+ * Les prénoms de ceux qui n'ont pas encore tout traité, hors soi-même. Même
+ * règle que `splitParticipation`.
  */
 export function missingParticipants(
   categories: Category[],
@@ -89,17 +110,7 @@ export function missingParticipants(
   participants: Participant[],
   meId: string,
 ): string[] {
-  const relevant = categories.filter(
-    (category) => category.vote_mode !== 'amount' && isRelevant(category, progress),
-  )
-  if (relevant.length === 0) return []
-
-  return participants
-    .filter((participant) => participant.id !== meId)
-    .filter((participant) =>
-      relevant.some(
-        (category) => !progress[category.id]?.voterIds.includes(participant.id),
-      ),
-    )
+  return splitParticipation(categories, progress, participants)
+    .missing.filter((participant) => participant.id !== meId)
     .map((participant) => participant.display_name)
 }

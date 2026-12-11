@@ -24,6 +24,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           day: string
@@ -76,6 +77,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category_id: string
@@ -136,6 +138,7 @@ export type Database = {
           window_end: string | null
           window_start: string | null
         }
+        ComputedFields: never
         Insert: {
           allow_participant_options?: boolean
           created_at?: string
@@ -180,6 +183,63 @@ export type Database = {
           },
         ]
       }
+      comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          option_id: string
+          participant_id: string | null
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          option_id: string
+          participant_id?: string | null
+          trip_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          option_id?: string
+          participant_id?: string | null
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "option_scores"
+            referencedColumns: ["option_id"]
+          },
+          {
+            foreignKeyName: "comments_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       decisions: {
         Row: {
           category_id: string
@@ -188,9 +248,10 @@ export type Database = {
           free_text: string | null
           id: string
           option_id: string | null
-          payload: Json
+          payload: NonNullable<Json>
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           decided_at?: string
@@ -198,7 +259,7 @@ export type Database = {
           free_text?: string | null
           id?: string
           option_id?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           trip_id: string
         }
         Update: {
@@ -208,7 +269,7 @@ export type Database = {
           free_text?: string | null
           id?: string
           option_id?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           trip_id?: string
         }
         Relationships: [
@@ -257,12 +318,13 @@ export type Database = {
           description: string | null
           id: string
           image_url: string | null
-          meta: Json
+          meta: NonNullable<Json>
           position: number
           title: string
           trip_id: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string
@@ -270,7 +332,7 @@ export type Database = {
           description?: string | null
           id?: string
           image_url?: string | null
-          meta?: Json
+          meta?: NonNullable<Json>
           position?: number
           title: string
           trip_id: string
@@ -283,7 +345,7 @@ export type Database = {
           description?: string | null
           id?: string
           image_url?: string | null
-          meta?: Json
+          meta?: NonNullable<Json>
           position?: number
           title?: string
           trip_id?: string
@@ -325,6 +387,7 @@ export type Database = {
           last_seen_at: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           auth_uid?: string | null
           avatar_color?: string | null
@@ -370,6 +433,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           blind_mode?: boolean
           cover_emoji?: string | null
@@ -407,6 +471,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string
@@ -477,6 +542,7 @@ export type Database = {
           trip_id: string | null
           yes_count: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "options_category_id_fkey"
@@ -496,6 +562,26 @@ export type Database = {
       }
     }
     Functions: {
+      app_admin_target: {
+        Args: { p_participant: string }
+        Returns: {
+          auth_uid: string | null
+          avatar_color: string | null
+          avatar_emoji: string | null
+          created_at: string
+          display_name: string
+          id: string
+          is_organizer: boolean
+          last_seen_at: string
+          trip_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "participants"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       app_budget_summary: { Args: { p_category: string }; Returns: Json }
       app_can_see_votes: { Args: { p_category: string }; Returns: boolean }
       app_cast_vote: {
@@ -528,6 +614,18 @@ export type Database = {
         Args: { p_display_name: string; p_slug: string }
         Returns: Json
       }
+      app_merge_participants: {
+        Args: { p_source: string; p_target: string }
+        Returns: undefined
+      }
+      app_remove_participant: {
+        Args: { p_participant: string }
+        Returns: undefined
+      }
+      app_rename_participant: {
+        Args: { p_name: string; p_participant: string }
+        Returns: undefined
+      }
       app_reopen_category: { Args: { p_category: string }; Returns: Json }
       app_retract_vote: { Args: { p_option_id: string }; Returns: undefined }
       app_set_availability: {
@@ -538,7 +636,7 @@ export type Database = {
         Args: { p_amount?: number; p_category: string }
         Returns: Json
       }
-      app_slug_candidate: { Args: never; Returns: string }
+      app_slug_candidate: { Args: Record<PropertyKey, never>; Returns: string }
       app_trip_participation: { Args: { p_trip: string }; Returns: Json }
       app_trip_preview: { Args: { p_slug: string }; Returns: Json }
     }

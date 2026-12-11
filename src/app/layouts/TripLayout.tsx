@@ -10,6 +10,7 @@ import { TripPreviewBackdrop } from '@/features/participant/components/TripPrevi
 import { useTripAccess } from '@/features/participant/hooks/useTripAccess'
 import { extractCode, toUserMessage } from '@/lib/errors'
 import { labels } from '@/lib/labels'
+import { useTripRealtime } from '@/lib/realtime'
 import { rememberTrip } from '@/lib/visitedTrips'
 
 /**
@@ -34,6 +35,10 @@ export function TripLayout() {
     if (!isParticipant || !title) return
     rememberTrip({ slug, title, emoji })
   }, [slug, title, emoji, isParticipant])
+
+  const tripId = preview.data?.trip_id
+  const meId = participant.data?.id
+  useTripRealtime(isParticipant && tripId && meId ? { tripId, slug, meId } : null)
 
   if (preview.isPending) {
     return (

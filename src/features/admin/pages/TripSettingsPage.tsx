@@ -10,10 +10,17 @@ import {
   type CategoryPatch,
 } from '@/features/admin/api/updateCategory'
 import { deleteTrip } from '@/features/admin/api/deleteTrip'
+import {
+  mergeParticipants,
+  removeParticipant,
+  renameParticipant,
+} from '@/features/admin/api/participants'
 import { fetchTripDetails, type TripPatch, updateTrip } from '@/features/admin/api/updateTrip'
 import { CategorySettingsCard } from '@/features/admin/components/CategorySettingsCard'
 import { DangerZone } from '@/features/admin/components/DangerZone'
+import { ParticipantAdmin } from '@/features/admin/components/ParticipantAdmin'
 import { TripDetailsCard } from '@/features/admin/components/TripDetailsCard'
+import { listParticipants } from '@/features/participant/api/listParticipants'
 import { fetchTripProgress } from '@/features/trip/api/tripProgress'
 import { toUserMessage } from '@/lib/errors'
 import { labels } from '@/lib/labels'
@@ -26,9 +33,7 @@ import { forgetTrip } from '@/lib/visitedTrips'
  * sensible.
  *
  * La clôture d'une catégorie ne vit pas ici mais dans la catégorie elle-même,
- * là où l'organisateur voit les scores au moment de trancher. Les
- * participants (renommer, fusionner) arrivent au sprint 8 avec la vie de
- * groupe.
+ * là où l'organisateur voit les scores au moment de trancher.
  *
  * L'écran n'est qu'une commodité : c'est la policy `categories_write` qui
  * refuse l'écriture à un non-organisateur. Le masquer ici évite un bouton
@@ -84,6 +89,22 @@ export function TripSettingsPage() {
       )
     },
     onSuccess: invalidate,
+  })
+
+  const participants = useQuery({
+    queryKey: qk.participants(preview.trip_id),
+    queryFn: () => listParticipants(preview.trip_id),
+    enabled: participant.is_organizer,
+  })
+
+  const administer = useMutation({
+    mutationFn: (run: () => Promise<void>) => run(),
+    onSuccess: async () => {
+      // Un participant touche à tout : listes, scores, propositions, aperçu.
+      await queryClient.invalidateQueries({ queryKey: ['trip', preview.trip_id] })
+      await queryClient.invalidateQueries({ queryKey: ['category'] })
+      await queryClient.invalidateQueries({ queryKey: qk.tripPreview(slug) })
+    },
   })
 
   const remove = useMutation({
@@ -164,6 +185,21 @@ export function TripSettingsPage() {
           />
         ))}
       </div>
+
+      <ParticipantAdmin
+        participants={participants.data ?? []}
+        pending={administer.isPending}
+        onRename={(id, name) => administer.mutate(() => renameParticipant(id, name))}
+        onRemove={(id) => administer.mutate(() => removeParticipant(id))}
+        onMerge={(source, target) => administer.mutate(() => mergeParticipants(source, target))}
+      />
+
+      {/* Près de la liste : l'écran est long, un message en tête serait manqué. */}
+      {administer.isError ? (
+        <p role="alert" className="text-sm text-no">
+          {toUserMessage(administer.error)}
+        </p>
+      ) : null}
 
       <Button asChild variant="outline" className="self-start">
         <Link to={routes.trip(slug)}>{labels.categoryNav.backToHub}</Link>

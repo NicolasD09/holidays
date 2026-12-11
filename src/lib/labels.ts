@@ -348,6 +348,58 @@ export const labels = {
   },
 
   /** É4 — hub du sondage. */
+  participation: {
+    answered: 'Ont répondu',
+    missing: 'Pas encore répondu',
+  },
+
+  remind: {
+    cta: 'Relancer',
+    title: 'Message pour le groupe',
+    body: 'Copie-le et colle-le dans la conversation. L’application n’envoie rien.',
+    copy: 'Copier le message',
+    copied: 'Message copié',
+    close: 'Fermer',
+    message: (title: string, names: string[]) => {
+      const list =
+        names.length === 1
+          ? names[0]
+          : `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`
+      return `Pour « ${title} », il manque encore l’avis de ${list}. C’est par ici 👉`
+    },
+  },
+
+  comments: {
+    toggle: (count: number) =>
+      count === 0 ? '💬 Commenter' : count === 1 ? '💬 1 commentaire' : `💬 ${count} commentaires`,
+    inputLabel: (title: string) => `Ton commentaire sur ${title}`,
+    placeholder: 'Ton commentaire',
+    send: 'Envoyer',
+    delete: 'Supprimer',
+    formerParticipant: 'Ancien participant',
+  },
+
+  participants: {
+    title: 'Les participants',
+    organizer: '(organisateur)',
+    rename: 'Renommer',
+    renameOf: (name: string) => `Renommer ${name}`,
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    remove: 'Supprimer',
+    removeOf: (name: string) => `Supprimer ${name}`,
+    removeWarning:
+      'Ses votes, ses disponibilités et son budget sont effacés. Ses propositions et ses commentaires restent, sans son nom. C’est définitif.',
+    removeConfirm: 'Supprimer définitivement',
+    merge: 'C’est un doublon',
+    mergeOf: (name: string) => `Fusionner le doublon ${name}`,
+    mergeInto: 'C’est un doublon de…',
+    mergeChoose: 'Choisis la fiche à garder',
+    mergeWarning: (name: string) =>
+      `« ${name} » disparaît : ses votes, disponibilités, propositions et commentaires passent à la fiche gardée, qui a le dernier mot en cas de conflit. Sa réponse budget est effacée, et son appareil devra rejoindre à nouveau. Garde donc la fiche que la personne utilise.`,
+    mergeConfirm: 'Fusionner',
+  },
+
   hub: {
     /**
      * Bandeau de progression. Aucune formulation ne doit suggérer du retard :

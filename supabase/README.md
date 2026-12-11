@@ -16,6 +16,9 @@ Tout ce qui protège les données du produit est ici, pas dans le front (doc 03 
 | `migrations/20260101000600_availabilities.sql` | `availabilities`, `app_set_availability`, mode dates à la création |
 | `migrations/20260101000700_budget.sql` | `budget_answers` (strictement personnelle), `app_set_budget`, `app_budget_summary`, mode budget à la création |
 | `migrations/20260101000800_closure.sql` | `decisions`, `app_close_category` / `app_reopen_category`, `app_trip_participation`, `status` et `slug` hors écriture directe, off-by-one de `app_set_availability` |
+| `migrations/20260101000900_realtime.sql` | publication temps réel (sans `budget_answers`, `trips` ni `categories`) |
+| `migrations/20260101001000_comments.sql` | `comments` par proposition, publiée en temps réel |
+| `migrations/20260101001100_participant_admin.sql` | `app_rename_participant`, `app_remove_participant`, `app_merge_participants` ; plus de `delete` direct sur `participants`, `update` limité à l'affichage |
 | `seed.sql` | sondage de démonstration (`/t/demo-vacances-2027`) |
 | `tests/security.test.ts` | tests de sécurité contre le vrai projet Supabase |
 | `tests/local/` | mêmes contrôles, hors ligne, sur un Postgres jetable |
@@ -84,10 +87,6 @@ plutôt que d'élargir le `search_path`.
 - Toute nouvelle table arrive avec sa policy RLS **et** son test d'isolation.
 
 ## Ce qui n'est pas encore là
-
-Les tables `decisions` (sprint 7) et `comments` (sprint 8) sont spécifiées au
-doc 03 mais pas créées : une table sans écran est une table dont personne ne
-vérifie la RLS.
 
 Le test de sécurité n° 2 du doc 04 §4.7 (« le montant budget d'autrui est
 illisible, y compris pour l'organisateur ») existe depuis le sprint 6 : section 8

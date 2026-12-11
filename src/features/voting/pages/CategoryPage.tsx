@@ -4,6 +4,8 @@ import { Link, useParams } from 'react-router'
 import { useTripContext } from '@/app/layouts/tripContext'
 import { NotFoundPage } from '@/app/pages/NotFoundPage'
 import { PageShell } from '@/components/common/PageShell'
+import { ParticipationList } from '@/components/common/ParticipationList'
+import { RemindButton } from '@/components/common/RemindButton'
 import {
   EmptyState,
   ErrorState,
@@ -12,6 +14,8 @@ import {
 } from '@/components/common/StateBlock'
 import { Button } from '@/components/ui/button'
 import { listParticipants } from '@/features/participant/api/listParticipants'
+import { fetchTripProgress } from '@/features/trip/api/tripProgress'
+import { missingParticipants, splitParticipation } from '@/features/trip/hub-navigation'
 import { listAvailabilities } from '@/features/voting/api/availabilities'
 import { fetchCategoryResults } from '@/features/voting/api/categoryResults'
 import { addOption, listOptions } from '@/features/voting/api/options'
@@ -23,10 +27,12 @@ import { AvailabilityList } from '@/features/voting/components/AvailabilityList'
 import { BudgetPanel } from '@/features/voting/components/BudgetPanel'
 import { CategoryDecision } from '@/features/voting/components/CategoryDecision'
 import { CategoryNav } from '@/features/voting/components/CategoryNav'
+import { CommentThread } from '@/features/voting/components/CommentThread'
 import { isChoiceMode, remainingChoices } from '@/features/voting/components/choice-modes'
 import { OptionCard } from '@/features/voting/components/OptionCard'
 import { WindowRanking } from '@/features/voting/components/WindowRanking'
 import { useAvailability } from '@/features/voting/hooks/useAvailability'
+import { useComments } from '@/features/voting/hooks/useComments'
 import { useVote } from '@/features/voting/hooks/useVote'
 import { toUserMessage } from '@/lib/errors'
 import { labels } from '@/lib/labels'
@@ -91,8 +97,18 @@ export function CategoryPage() {
     queryFn: () => listParticipants(preview.trip_id),
   })
 
+  // Un sondage à une seule catégorie n'a pas de hub (il redirige ici) : le
+  // suivi de participation s'affiche donc sur cet écran.
+  const single = categories.length === 1
+  const progress = useQuery({
+    queryKey: qk.progress(preview.trip_id),
+    queryFn: () => fetchTripProgress(preview.trip_id, participant.id, categories),
+    enabled: single,
+  })
+
   const vote = useVote(categoryId, preview.trip_id, category?.vote_mode ?? 'approval')
   const paint = useAvailability(categoryId, preview.trip_id, participant.id)
+  const comments = useComments(preview.trip_id, participant.id, hasOptions)
   const [announcement, setAnnouncement] = useState('')
   const [frozenOrder, setFrozenOrder] = useState<string[] | null>(null)
   /*
@@ -159,6 +175,26 @@ export function CategoryPage() {
       isOrganizer={participant.is_organizer}
     />
   )
+
+  const participationPanel =
+    single && progress.data ? (
+      <>
+        <ParticipationList
+          {...splitParticipation(categories, progress.data, participants.data ?? [])}
+        />
+        <RemindButton
+          isOrganizer={participant.is_organizer}
+          title={preview.title}
+          slug={slug}
+          missing={missingParticipants(
+            categories,
+            progress.data,
+            participants.data ?? [],
+            participant.id,
+          )}
+        />
+      </>
+    ) : null
 
   /*
     É5b — la grille de disponibilités (doc 05 §5.3 5.b).
@@ -256,6 +292,8 @@ export function CategoryPage() {
             />
           </>
         )}
+
+        {participationPanel}
 
         <CategoryNav slug={slug} categories={categories} currentId={categoryId} />
       </PageShell>
@@ -447,6 +485,17 @@ export function CategoryPage() {
                     proposedBy={nameOf(option.created_by, participants.data ?? [])}
                     disabled={closed || (capReached && !selected)}
                     onVote={(value) => onVote(option, value)}
+                    footer={
+                      <CommentThread
+                        optionTitle={option.title}
+                        comments={comments.byOption.get(option.id) ?? []}
+                        participants={participants.data ?? []}
+                        meId={participant.id}
+                        isOrganizer={participant.is_organizer}
+                        onSend={(body) => comments.add.mutateAsync({ optionId: option.id, body })}
+                        onDelete={(id) => comments.remove.mutate(id)}
+                      />
+                    }
                   />
                 </li>
               )
@@ -470,10 +519,18 @@ export function CategoryPage() {
         </p>
       ) : null}
 
+      {comments.add.isError || comments.remove.isError ? (
+        <p role="alert" className="text-sm text-no">
+          {toUserMessage(comments.add.error ?? comments.remove.error)}
+        </p>
+      ) : null}
+
       {/* Le vote enregistré est annoncé aux lecteurs d'écran (doc 05 §5.5). */}
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
+
+      {participationPanel}
 
       <CategoryNav slug={slug} categories={categories} currentId={categoryId} />
     </PageShell>

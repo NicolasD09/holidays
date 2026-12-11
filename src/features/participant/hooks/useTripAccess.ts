@@ -47,7 +47,10 @@ export function useJoinTrip(slug: string) {
 
   return useMutation({
     mutationFn: (displayName: string) => joinTrip(slug, displayName),
-    onSuccess: async () => {
+    onSuccess: async ({ trip_id }) => {
+      // Quelqu’un qui a été retiré du sondage a encore « pas de fiche » en
+      // cache : sans ça, il resterait devant le JoinGate après avoir rejoint.
+      await queryClient.invalidateQueries({ queryKey: qk.me(trip_id) })
       // L'aperçu porte `is_participant` : c'est lui qui fait tomber le
       // JoinGate. Tout le reste en découle.
       await queryClient.invalidateQueries({ queryKey: qk.tripPreview(slug) })

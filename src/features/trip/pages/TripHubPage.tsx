@@ -3,17 +3,21 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useTripContext } from '@/app/layouts/tripContext'
 import { PageShell } from '@/components/common/PageShell'
+import { RemindButton } from '@/components/common/RemindButton'
+import { ShareSheet } from '@/components/common/ShareSheet'
+import { ParticipantAvatar } from '@/components/common/ParticipantAvatar'
+import { ParticipationList } from '@/components/common/ParticipationList'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/StateBlock'
 import { Button } from '@/components/ui/button'
 import { listParticipants } from '@/features/participant/api/listParticipants'
 import { fetchTripProgress } from '@/features/trip/api/tripProgress'
 import { CategoryCard } from '@/features/trip/components/CategoryCard'
 import { useDecisions } from '@/features/trip/hooks/useCategoryClosure'
-import { ShareSheet } from '@/features/trip/components/ShareSheet'
 import {
   countDone,
   missingParticipants,
   nextActionable,
+  splitParticipation,
 } from '@/features/trip/hub-navigation'
 import { toUserMessage } from '@/lib/errors'
 import { labels } from '@/lib/labels'
@@ -99,6 +103,7 @@ export function TripHubPage() {
     participants.data ?? [],
     participant.id,
   )
+  const participation = splitParticipation(categories, data, participants.data ?? [])
   const noOptionsAnywhere = categories.every(
     (category) => (data[category.id]?.optionCount ?? 0) === 0,
   )
@@ -118,6 +123,13 @@ export function TripHubPage() {
         <p className="text-text-muted">
           {labels.join.participants(preview.participant_count)}
         </p>
+        <ul className="flex flex-wrap gap-1">
+          {(participants.data ?? []).map((person) => (
+            <li key={person.id} className="flex">
+              <ParticipantAvatar participant={person} size="sm" />
+            </li>
+          ))}
+        </ul>
       </header>
 
       <section
@@ -140,6 +152,15 @@ export function TripHubPage() {
           </div>
         ) : null}
       </section>
+
+      <ParticipationList {...participation} />
+
+      <RemindButton
+        isOrganizer={participant.is_organizer}
+        title={preview.title}
+        slug={slug}
+        missing={missing}
+      />
 
       {participant.is_organizer && noOptionsAnywhere ? (
         <p className="rounded-[var(--radius-card)] border border-border bg-surface-2 p-3 text-sm">

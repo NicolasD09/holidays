@@ -22,18 +22,24 @@ export function ShareSheet({
   open,
   title,
   url,
+  message,
   onContinue,
 }: {
   open: boolean
   title: string
   url: string
+  /** Un message de relance : il remplace le texte d'invitation. */
+  message?: string
   onContinue: () => void
 }) {
   const { copy, copied } = useClipboard()
   const [copyFailed, setCopyFailed] = useState(false)
 
+  const text = message ?? shareMessage(title, url)
+  const wording = message ? labels.remind : labels.share
+
   async function onCopy() {
-    const ok = await copy(shareMessage(title, url))
+    const ok = await copy(text)
     setCopyFailed(!ok)
   }
 
@@ -44,10 +50,16 @@ export function ShareSheet({
         onPointerDownOutside={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}
       >
-        <DialogTitle className="text-xl font-semibold">{labels.share.title}</DialogTitle>
+        <DialogTitle className="text-xl font-semibold">{wording.title}</DialogTitle>
         <DialogDescription className="text-text-muted">
-          {labels.share.body}
+          {wording.body}
         </DialogDescription>
+
+        {message ? (
+          <p className="whitespace-pre-wrap break-words rounded-[var(--radius-control)] border border-border bg-surface-2 p-3 text-sm">
+            {message}
+          </p>
+        ) : null}
 
         <div className="flex flex-col gap-1">
           <label htmlFor="share-url" className="text-sm font-medium">
@@ -64,21 +76,21 @@ export function ShareSheet({
 
         <div className="flex flex-col gap-2">
           <Button size="lg" block onClick={() => void onCopy()}>
-            {copied ? labels.share.copied : labels.share.copy}
+            {copied ? wording.copied : wording.copy}
           </Button>
 
           {canShareNatively() ? (
             <Button
               variant="outline"
               block
-              onClick={() => void shareNatively(title, shareMessage(title, url), url)}
+              onClick={() => void shareNatively(title, text, url)}
             >
               {labels.share.nativeShare}
             </Button>
           ) : null}
 
           <Button variant="ghost" block onClick={onContinue}>
-            {labels.share.continue}
+            {message ? labels.remind.close : labels.share.continue}
           </Button>
         </div>
 

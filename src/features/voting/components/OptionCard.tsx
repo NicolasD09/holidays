@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ApprovalButtons } from '@/features/voting/components/ApprovalButtons'
 import { ChoiceButton } from '@/features/voting/components/ChoiceButton'
 import { isChoiceMode } from '@/features/voting/components/choice-modes'
@@ -23,6 +24,7 @@ export function OptionCard({
   proposedBy,
   disabled,
   onVote,
+  footer,
 }: {
   option: Option
   result: OptionResult | null
@@ -34,6 +36,7 @@ export function OptionCard({
   /** Catégorie clôturée, ou plafond de choix atteint sur une autre proposition. */
   disabled?: boolean
   onVote: (value: ApprovalValue | null) => void
+  footer?: ReactNode
 }) {
   const blocking = result?.no_count ?? 0
 
@@ -86,6 +89,8 @@ export function OptionCard({
       {blocking > 0 ? (
         <p className="text-sm font-medium text-no">{labels.voting.blocking(blocking)}</p>
       ) : null}
+
+      {footer}
     </article>
   )
 }
