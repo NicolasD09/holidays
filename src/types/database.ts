@@ -577,6 +577,18 @@ export type Database = {
         Args: { p_display_name: string; p_slug: string }
         Returns: Json
       }
+      app_merge_participants: {
+        Args: { p_source: string; p_target: string }
+        Returns: undefined
+      }
+      app_remove_participant: {
+        Args: { p_participant: string }
+        Returns: undefined
+      }
+      app_rename_participant: {
+        Args: { p_name: string; p_participant: string }
+        Returns: undefined
+      }
       app_reopen_category: { Args: { p_category: string }; Returns: Json }
       app_retract_vote: { Args: { p_option_id: string }; Returns: undefined }
       app_set_availability: {

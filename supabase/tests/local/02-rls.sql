@@ -754,6 +754,127 @@ set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
 select chk_lignes('commentaires · l''organisatrice supprime celui d''un autre',
   format('delete from comments where participant_id = %L', current_setting('t.kthomas')), 1);
 
+-- ═══════════════════════════════════ administration des participants (sprint 8)
+-- Marie organise. Thomas est la fiche gardée, « Tom » son doublon.
+
+reset role;
+insert into auth.users (id) values ('a8a8a8a8-0000-4000-8000-000000000008');
+set role authenticated;
+
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+select app_create_trip('Doublons', '👯', 'Marie') as a8 \gset
+select set_config('t.atrip', (:'a8')::json->>'trip_id', false),
+       set_config('t.amarie', (:'a8')::json->>'participant_id', false),
+       set_config('t.aslug', (:'a8')::json->>'slug', false) \gset
+select set_config('t.acat', (select id::text from categories
+        where trip_id = current_setting('t.atrip')::uuid), false) \gset
+insert into options (trip_id, category_id, title, created_by, position)
+select current_setting('t.atrip')::uuid, current_setting('t.acat')::uuid, v.title,
+       current_setting('t.amarie')::uuid, v.pos
+from (values ('Lisbonne', 0), ('Porto', 1)) as v(title, pos);
+select set_config('t.a1', (select id::text from options
+        where category_id = current_setting('t.acat')::uuid and title = 'Lisbonne'), false),
+       set_config('t.a2', (select id::text from options
+        where category_id = current_setting('t.acat')::uuid and title = 'Porto'), false) \gset
+
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';
+select set_config('t.athomas',
+  app_join_trip(current_setting('t.aslug'), 'Thomas')::json->>'participant_id', false) \gset
+select app_cast_vote(current_setting('t.a1')::uuid, 1::smallint) \gset
+
+set request.jwt.claim.sub = 'a8a8a8a8-0000-4000-8000-000000000008';
+select set_config('t.atom',
+  app_join_trip(current_setting('t.aslug'), 'Tom')::json->>'participant_id', false) \gset
+select app_cast_vote(current_setting('t.a1')::uuid, -1::smallint),
+       app_cast_vote(current_setting('t.a2')::uuid, 1::smallint) \gset
+insert into options (trip_id, category_id, title, created_by, position)
+values (current_setting('t.atrip')::uuid, current_setting('t.acat')::uuid, 'Split',
+        current_setting('t.atom')::uuid, 2);
+
+set request.jwt.claim.sub = 'bbbbbbbb-0000-4000-8000-000000000002';
+select chk_refuse('admin · non-organisateur renomme',
+  format('select app_rename_participant(%L, ''X'')', current_setting('t.atom')));
+select chk_refuse('admin · non-organisateur supprime',
+  format('select app_remove_participant(%L)', current_setting('t.atom')));
+select chk_refuse('admin · non-organisateur fusionne',
+  format('select app_merge_participants(%L, %L)', current_setting('t.atom'), current_setting('t.athomas')));
+select chk_refuse('admin · suppression directe refusée',
+  format('delete from participants where id = %L', current_setting('t.athomas')));
+select chk_refuse('admin · changer son trip_id refusé',
+  format('update participants set trip_id = %L where id = %L',
+    current_setting('t.trip'), current_setting('t.athomas')));
+select chk_lignes('admin · changer son prénom reste permis',
+  format('update participants set display_name = ''Thomas'' where id = %L', current_setting('t.athomas')), 1);
+
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+select chk_refuse('admin · prénom déjà pris, casse comprise',
+  format('select app_rename_participant(%L, '' THOMAS '')', current_setting('t.atom')));
+select chk_refuse('admin · fusion avec soi-même',
+  format('select app_merge_participants(%L, %L)', current_setting('t.atom'), current_setting('t.atom')));
+select chk_refuse('admin · fusionner l''organisatrice',
+  format('select app_merge_participants(%L, %L)', current_setting('t.amarie'), current_setting('t.atom')));
+select chk_refuse('admin · supprimer l''organisatrice',
+  format('select app_remove_participant(%L)', current_setting('t.amarie')));
+
+-- Un budget pour le doublon, puis la catégorie des votes est clôturée.
+reset role;
+insert into categories (trip_id, kind, label, vote_mode, position)
+values (current_setting('t.atrip')::uuid, 'budget', 'Budget', 'amount', 1);
+select set_config('t.abud', (select id::text from categories
+        where trip_id = current_setting('t.atrip')::uuid and vote_mode = 'amount'), false) \gset
+insert into budget_answers (trip_id, category_id, participant_id, amount)
+values (current_setting('t.atrip')::uuid, current_setting('t.abud')::uuid,
+        current_setting('t.atom')::uuid, 500);
+set role authenticated;
+select app_close_category(current_setting('t.acat')::uuid, current_setting('t.a1')::uuid) \gset
+
+select chk_autorise('admin · fusion avec une catégorie clôturée',
+  format('select app_merge_participants(%L, %L)', current_setting('t.atom'), current_setting('t.athomas')));
+
+reset role;
+select chk_egal('fusion · le vote sans conflit est repris',
+  (select value::int from votes where participant_id = current_setting('t.athomas')::uuid
+    and option_id = current_setting('t.a2')::uuid), 1);
+select chk_egal('fusion · en conflit, la fiche gardée gagne',
+  (select value::int from votes where participant_id = current_setting('t.athomas')::uuid
+    and option_id = current_setting('t.a1')::uuid), 1);
+select chk_egal('fusion · la proposition change d''auteur',
+  (select created_by from options where trip_id = current_setting('t.atrip')::uuid and title = 'Split'),
+  current_setting('t.athomas')::uuid);
+select chk_egal('fusion · le doublon n''existe plus',
+  (select count(*) from participants where id = current_setting('t.atom')::uuid), 0::bigint);
+
+-- Fusionner quelqu'un dans sa propre fiche ne donne pas son montant.
+insert into budget_answers (trip_id, category_id, participant_id, amount)
+values (current_setting('t.atrip')::uuid, current_setting('t.abud')::uuid,
+        current_setting('t.athomas')::uuid, 900);
+set role authenticated;
+select app_merge_participants(current_setting('t.athomas')::uuid, current_setting('t.amarie')::uuid) \gset
+reset role;
+select chk_egal('fusion · aucun budget transféré à l''organisatrice',
+  (select count(*) from budget_answers where participant_id = current_setting('t.amarie')::uuid), 0::bigint);
+set role authenticated;
+
+-- Suppression de quelqu'un qui a voté et proposé dans une catégorie clôturée.
+select app_reopen_category(current_setting('t.acat')::uuid) \gset
+set request.jwt.claim.sub = 'a8a8a8a8-0000-4000-8000-000000000008';
+select set_config('t.alast',
+  app_join_trip(current_setting('t.aslug'), 'Dernier')::json->>'participant_id', false) \gset
+select app_cast_vote(current_setting('t.a2')::uuid, 1::smallint) \gset
+insert into options (trip_id, category_id, title, created_by, position)
+values (current_setting('t.atrip')::uuid, current_setting('t.acat')::uuid, 'Naples',
+        current_setting('t.alast')::uuid, 3);
+set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+select app_close_category(current_setting('t.acat')::uuid, current_setting('t.a1')::uuid) \gset
+
+select chk_autorise('admin · suppression avec des votes dans une catégorie clôturée',
+  format('select app_remove_participant(%L)', current_setting('t.alast')));
+select chk_egal('suppression · la proposition reste, sans auteur',
+  (select count(*) from options where trip_id = current_setting('t.atrip')::uuid
+    and title = 'Naples' and created_by is null), 1::bigint);
+select chk_refuse('admin · la garde de clôture tient toujours ensuite',
+  format('select app_cast_vote(%L, 1::smallint)', current_setting('t.a1')));
+
 -- ═══════════════════════════════════ verdict
 
 reset role;

@@ -33,6 +33,11 @@ const messages: Record<string, string> = {
 
   comments_body_check: 'Un commentaire fait entre 1 et 1000 caractères.',
 
+  name_taken: 'Ce prénom est déjà pris dans ce sondage.',
+  cannot_remove_organizer: 'L’organisateur ne peut pas être supprimé.',
+  invalid_merge: 'Ces deux fiches ne peuvent pas être fusionnées.',
+  participant_not_found: 'Ce participant n’existe plus.',
+
   blind_mode_active: 'Vote d’abord : les résultats s’affichent ensuite.',
 
   invalid_date_window:

@@ -379,6 +379,27 @@ export const labels = {
     formerParticipant: 'Ancien participant',
   },
 
+  participants: {
+    title: 'Les participants',
+    organizer: '(organisateur)',
+    rename: 'Renommer',
+    renameOf: (name: string) => `Renommer ${name}`,
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    remove: 'Supprimer',
+    removeOf: (name: string) => `Supprimer ${name}`,
+    removeWarning:
+      'Ses votes, ses disponibilités et son budget sont effacés. Ses propositions et ses commentaires restent, sans son nom. C’est définitif.',
+    removeConfirm: 'Supprimer définitivement',
+    merge: 'C’est un doublon',
+    mergeOf: (name: string) => `Fusionner le doublon ${name}`,
+    mergeInto: 'C’est un doublon de…',
+    mergeChoose: 'Choisis la fiche à garder',
+    mergeWarning: (name: string) =>
+      `« ${name} » disparaît : ses votes, disponibilités, propositions et commentaires passent à la fiche gardée, qui a le dernier mot en cas de conflit. Sa réponse budget est effacée, et son appareil devra rejoindre à nouveau. Garde donc la fiche que la personne utilise.`,
+    mergeConfirm: 'Fusionner',
+  },
+
   hub: {
     /**
      * Bandeau de progression. Aucune formulation ne doit suggérer du retard :
