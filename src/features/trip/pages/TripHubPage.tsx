@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { useTripContext } from '@/app/layouts/tripContext'
 import { PageShell } from '@/components/common/PageShell'
 import { ParticipantAvatar } from '@/components/common/ParticipantAvatar'
+import { ParticipationList } from '@/components/common/ParticipationList'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/StateBlock'
 import { Button } from '@/components/ui/button'
 import { listParticipants } from '@/features/participant/api/listParticipants'
@@ -15,6 +16,7 @@ import {
   countDone,
   missingParticipants,
   nextActionable,
+  splitParticipation,
 } from '@/features/trip/hub-navigation'
 import { toUserMessage } from '@/lib/errors'
 import { labels } from '@/lib/labels'
@@ -100,6 +102,7 @@ export function TripHubPage() {
     participants.data ?? [],
     participant.id,
   )
+  const participation = splitParticipation(categories, data, participants.data ?? [])
   const noOptionsAnywhere = categories.every(
     (category) => (data[category.id]?.optionCount ?? 0) === 0,
   )
@@ -148,6 +151,8 @@ export function TripHubPage() {
           </div>
         ) : null}
       </section>
+
+      <ParticipationList {...participation} />
 
       {participant.is_organizer && noOptionsAnywhere ? (
         <p className="rounded-[var(--radius-card)] border border-border bg-surface-2 p-3 text-sm">

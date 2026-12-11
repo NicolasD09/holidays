@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { useTripContext } from '@/app/layouts/tripContext'
 import { NotFoundPage } from '@/app/pages/NotFoundPage'
 import { PageShell } from '@/components/common/PageShell'
+import { ParticipationList } from '@/components/common/ParticipationList'
 import {
   EmptyState,
   ErrorState,
@@ -12,6 +13,8 @@ import {
 } from '@/components/common/StateBlock'
 import { Button } from '@/components/ui/button'
 import { listParticipants } from '@/features/participant/api/listParticipants'
+import { fetchTripProgress } from '@/features/trip/api/tripProgress'
+import { splitParticipation } from '@/features/trip/hub-navigation'
 import { listAvailabilities } from '@/features/voting/api/availabilities'
 import { fetchCategoryResults } from '@/features/voting/api/categoryResults'
 import { addOption, listOptions } from '@/features/voting/api/options'
@@ -91,6 +94,15 @@ export function CategoryPage() {
     queryFn: () => listParticipants(preview.trip_id),
   })
 
+  // Un sondage à une seule catégorie n'a pas de hub (il redirige ici) : le
+  // suivi de participation s'affiche donc sur cet écran.
+  const single = categories.length === 1
+  const progress = useQuery({
+    queryKey: qk.progress(preview.trip_id),
+    queryFn: () => fetchTripProgress(preview.trip_id, participant.id, categories),
+    enabled: single,
+  })
+
   const vote = useVote(categoryId, preview.trip_id, category?.vote_mode ?? 'approval')
   const paint = useAvailability(categoryId, preview.trip_id, participant.id)
   const [announcement, setAnnouncement] = useState('')
@@ -159,6 +171,13 @@ export function CategoryPage() {
       isOrganizer={participant.is_organizer}
     />
   )
+
+  const participationPanel =
+    single && progress.data ? (
+      <ParticipationList
+        {...splitParticipation(categories, progress.data, participants.data ?? [])}
+      />
+    ) : null
 
   /*
     É5b — la grille de disponibilités (doc 05 §5.3 5.b).
@@ -256,6 +275,8 @@ export function CategoryPage() {
             />
           </>
         )}
+
+        {participationPanel}
 
         <CategoryNav slug={slug} categories={categories} currentId={categoryId} />
       </PageShell>
@@ -474,6 +495,8 @@ export function CategoryPage() {
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
+
+      {participationPanel}
 
       <CategoryNav slug={slug} categories={categories} currentId={categoryId} />
     </PageShell>

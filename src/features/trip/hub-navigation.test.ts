@@ -5,6 +5,7 @@ import {
   isActionable,
   missingParticipants,
   nextActionable,
+  splitParticipation,
 } from '@/features/trip/hub-navigation'
 import type { Category, Participant } from '@/types/domain'
 
@@ -248,5 +249,29 @@ describe('catégories budget', () => {
     expect(missingParticipants([destination, budget], progress, people, 'me')).toEqual([
       'Thomas',
     ])
+  })
+})
+
+describe('splitParticipation', () => {
+  const people = [participant('p1', 'Marie'), participant('p2', 'Thomas')]
+  const names = (list: Participant[]) => list.map((person) => person.display_name)
+
+  it('sépare ceux qui ont répondu partout des autres, soi compris', () => {
+    const split = splitParticipation(
+      [category('a'), category('b')],
+      { a: entry({ voterIds: ['p1', 'p2'] }), b: entry({ voterIds: ['p1'] }) },
+      people,
+    )
+    expect(names(split.answered)).toEqual(['Marie'])
+    expect(names(split.missing)).toEqual(['Thomas'])
+  })
+
+  it('ne nomme personne quand il n’y a qu’un budget', () => {
+    const split = splitParticipation(
+      [category('b', { vote_mode: 'amount' })],
+      { b: entry() },
+      people,
+    )
+    expect(split).toEqual({ answered: [], missing: [] })
   })
 })

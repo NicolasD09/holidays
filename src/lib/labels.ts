@@ -348,6 +348,11 @@ export const labels = {
   },
 
   /** É4 — hub du sondage. */
+  participation: {
+    answered: 'Ont répondu',
+    missing: 'Pas encore répondu',
+  },
+
   hub: {
     /**
      * Bandeau de progression. Aucune formulation ne doit suggérer du retard :
