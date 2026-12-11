@@ -875,43 +875,6 @@ select chk_egal('suppression · la proposition reste, sans auteur',
 select chk_refuse('admin · la garde de clôture tient toujours ensuite',
   format('select app_cast_vote(%L, 1::smallint)', current_setting('t.a1')));
 
--- ═══════════════════════════════════ purge (sprint 9)
--- Quatre sondages vieillis à la main, de part et d'autre des deux seuils.
-
-set role authenticated;
-set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
-select set_config('t.p179', app_create_trip('Purge 179', '🧹', 'Marie')::json->>'trip_id', false),
-       set_config('t.p181', app_create_trip('Purge 181', '🧹', 'Marie')::json->>'trip_id', false),
-       set_config('t.p364', app_create_trip('Purge 364', '🧹', 'Marie')::json->>'trip_id', false),
-       set_config('t.p366', app_create_trip('Purge 366', '🧹', 'Marie')::json->>'trip_id', false) \gset
-
-select chk_refuse('purge · un navigateur ne la déclenche pas', 'select app_purge_stale_trips()');
-
--- Une catégorie clôturée dans le sondage à supprimer : ses gardes ne doivent
--- pas bloquer la cascade.
-select app_close_category(
-  (select id from categories where trip_id = current_setting('t.p366')::uuid),
-  p_free_text => 'Lisbonne') \gset
-
-reset role;
-update trips set last_activity_at = now() - interval '179 days' where id = current_setting('t.p179')::uuid;
-update trips set last_activity_at = now() - interval '181 days' where id = current_setting('t.p181')::uuid;
-update trips set status = 'archived', last_activity_at = now() - interval '364 days'
- where id = current_setting('t.p364')::uuid;
-update trips set status = 'archived', last_activity_at = now() - interval '366 days'
- where id = current_setting('t.p366')::uuid;
-
-select app_purge_stale_trips() \gset
-
-select chk_egal('purge · 179 jours : intact',
-  (select status::text from trips where id = current_setting('t.p179')::uuid), 'open');
-select chk_egal('purge · 181 jours : archivé',
-  (select status::text from trips where id = current_setting('t.p181')::uuid), 'archived');
-select chk_egal('purge · archivé depuis 364 jours : conservé',
-  (select count(*) from trips where id = current_setting('t.p364')::uuid), 1::bigint);
-select chk_egal('purge · archivé depuis 366 jours : supprimé',
-  (select count(*) from trips where id = current_setting('t.p366')::uuid), 0::bigint);
-
 -- ═══════════════════════════════════ verdict
 
 reset role;

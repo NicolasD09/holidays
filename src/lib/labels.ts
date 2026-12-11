@@ -129,7 +129,6 @@ export const labels = {
     errorTitleTooLong: '120 caractères maximum.',
     errorNameRequired: 'Indique ton prénom.',
     errorNameTooLong: '40 caractères maximum.',
-    retention: 'Un sondage sans activité est archivé après 6 mois, puis supprimé après un an.',
   },
 
   /** Modale de partage, affichée juste après la création. */
@@ -540,7 +539,6 @@ export const labels = {
     emojiField: 'Emoji de couverture',
     descriptionField: 'Description (facultatif)',
     descriptionPlaceholder: 'Une semaine en juillet, à huit, pas trop loin.',
-    retention: 'Sans activité, ce sondage sera archivé après 6 mois, puis supprimé après un an.',
     blindMode: 'Vote à l’aveugle',
     blindModeHint:
       'Chacun ne voit les résultats d’une catégorie qu’après y avoir voté. Les votes déjà exprimés restent tels quels.',

@@ -92,5 +92,5 @@ Vote par classement (Borda / Condorcet), notifications, aperçu enrichi des lien
 
 - **Techniques** : le repo est déjà un Vite + React 19 + TypeScript ; on part de là. Supabase imposé comme backend.
 - **Sécurité** : le lien de partage *est* le secret. Modèle d'accès « capability-based », assumé et documenté (voir doc 07).
-- **RGPD** : aucune donnée personnelle obligatoire (pseudo librement choisi, pas d'email). Purge automatique des sondages inactifs.
+- **RGPD** : aucune donnée personnelle obligatoire (pseudo librement choisi, pas d'email). Aucune suppression automatique : l’organisateur supprime son sondage quand il le souhaite (ADR-010).
 - **Équipe** : un seul développeur, en temps libre. Le découpage en lots (doc 06) doit livrer de la valeur dès le lot 1.

@@ -298,7 +298,7 @@ Une seule catégorie (Destination), un seul mode de vote (approbation). Pas de h
 | Audit axe-core + corrections d'accessibilité | 7.2 |
 | Budget de performance en CI + découpage par route | 7.3 |
 | PWA : manifeste, icônes, installable | 7.4 |
-| Sentry, purge `pg_cron`, page « lien invalide » soignée | 7.5 |
+| Sentry, page « lien invalide » soignée | 7.5 |
 | Migrations appliquées sur `holidays-prod`, déploiement, domaine branché | — |
 
 **Recette**

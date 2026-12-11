@@ -13,7 +13,7 @@ const messages: Record<string, string> = {
     'La connexion au service a échoué. Recharge la page — si ça persiste, reviens dans quelques minutes.',
 
   trip_not_found: 'Ce sondage n’existe pas. Vérifie le lien qu’on t’a envoyé.',
-  trip_archived: 'Ce sondage est trop ancien et a été archivé.',
+  trip_archived: 'Ce sondage a été archivé.',
   invalid_title: 'Donne un titre à ton sondage (120 caractères maximum).',
   invalid_display_name: 'Indique ton prénom (40 caractères maximum).',
   invalid_categories: 'Choisis au moins une chose à décider.',

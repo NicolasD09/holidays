@@ -11,7 +11,7 @@
 │  Tailwind + shadcn/ui    │        │  Storage (images v2)           │
 └──────────────────────────┘        └────────────────────────────────┘
         │                                        ▲
-        └── hébergé sur Netlify / Vercel /        │ pg_cron (purge)
+        └── hébergé sur Netlify / Vercel /        │
             Cloudflare Pages (100 % statique)     │
 ```
 

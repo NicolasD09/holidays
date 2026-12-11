@@ -8,6 +8,8 @@
 
 **Spec:** `docs/08-sprints.md` (Sprint 9, §8.2, §8.5), `docs/03` §3.11, `docs/04` §4.2/4.10, `docs/05` §5.5, `docs/02` RM-08/09/11/12.
 
+> **Change, decided by the human on 2026-12-11:** no automatic purge. Task 7.5a is cancelled and migration `20260101001200_purge.sql` was removed; deletion stays manual (docs/07, ADR-010). Ignore every purge and `pg_cron` step below.
+
 ## Global Constraints
 
 - Branch `sprint/09-mise-en-ligne` from `main` (`26c0c3d`). Never commit to `main`.

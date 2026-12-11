@@ -125,8 +125,6 @@ export function TripDetailsCard({
           </p>
         ) : null}
       </div>
-
-      <p className="text-sm text-text-muted">{labels.tripSettings.retention}</p>
     </section>
   )
 }

@@ -182,7 +182,7 @@ Liste de cartes **OptionCard** :
 | État | Traitement |
 |---|---|
 | Lien invalide / sondage supprimé | Page dédiée, ton léger, bouton *« Créer ton propre sondage »*. **Aucune** information révélée sur l'existence d'autres sondages. |
-| Sondage archivé | Lecture seule + explication de la purge automatique. |
+| Sondage archivé | Lecture seule. |
 | Hors ligne / Supabase injoignable | Bandeau persistant *« Connexion perdue — tes derniers votes ne sont peut-être pas enregistrés »* + bouton Réessayer. Jamais d'écran blanc. |
 | Chargement | Squelettes reprenant la forme réelle du contenu, jamais de spinner plein écran au-delà de 300 ms. |
 | Erreur inattendue | `ErrorBoundary` par route : message compréhensible, bouton Recharger, envoi Sentry. |
