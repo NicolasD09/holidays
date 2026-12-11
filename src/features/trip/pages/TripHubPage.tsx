@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useTripContext } from '@/app/layouts/tripContext'
 import { PageShell } from '@/components/common/PageShell'
+import { ParticipantAvatar } from '@/components/common/ParticipantAvatar'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/StateBlock'
 import { Button } from '@/components/ui/button'
 import { listParticipants } from '@/features/participant/api/listParticipants'
@@ -118,6 +119,13 @@ export function TripHubPage() {
         <p className="text-text-muted">
           {labels.join.participants(preview.participant_count)}
         </p>
+        <ul className="flex flex-wrap gap-1">
+          {(participants.data ?? []).map((person) => (
+            <li key={person.id} className="flex">
+              <ParticipantAvatar participant={person} size="sm" />
+            </li>
+          ))}
+        </ul>
       </header>
 
       <section
