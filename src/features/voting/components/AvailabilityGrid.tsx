@@ -259,9 +259,10 @@ export function AvailabilityGrid({
               ))}
             </div>
 
-            {month.weeks.map((week, index) => (
+            {/* Une semaine hors fenêtre ferait une ligne sans aucune case lisible. */}
+            {month.weeks.filter((week) => week.some((day) => day !== null)).map((week, index) => (
               <div
-                key={week.find((day) => day !== null) ?? `${month.key}-${index}`}
+                key={week.find((day) => day !== null)}
                 role="row"
                 className="grid grid-cols-7 gap-1"
               >
