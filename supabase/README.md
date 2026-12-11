@@ -19,6 +19,7 @@ Tout ce qui protège les données du produit est ici, pas dans le front (doc 03 
 | `migrations/20260101000900_realtime.sql` | publication temps réel (sans `budget_answers`, `trips` ni `categories`) |
 | `migrations/20260101001000_comments.sql` | `comments` par proposition, publiée en temps réel |
 | `migrations/20260101001100_participant_admin.sql` | `app_rename_participant`, `app_remove_participant`, `app_merge_participants` ; plus de `delete` direct sur `participants`, `update` limité à l'affichage |
+| `migrations/20260101001200_purge.sql` | `app_purge_stale_trips`, planifiée chaque jour par `pg_cron` quand il est disponible |
 | `seed.sql` | sondage de démonstration (`/t/demo-vacances-2027`) |
 | `tests/security.test.ts` | tests de sécurité contre le vrai projet Supabase |
 | `tests/local/` | mêmes contrôles, hors ligne, sur un Postgres jetable |

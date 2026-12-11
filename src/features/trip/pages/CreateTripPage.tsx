@@ -199,6 +199,8 @@ export function CreateTripPage() {
         <Button type="submit" size="lg" block disabled={create.isPending}>
           {create.isPending ? labels.create.submitting : labels.create.submit}
         </Button>
+
+        <p className="-mt-6 text-center text-sm text-text-muted">{labels.create.retention}</p>
       </form>
 
       {createdSlug ? (
