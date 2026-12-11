@@ -234,8 +234,17 @@ export function AvailabilityGrid({
         className="flex touch-none flex-col gap-6 select-none"
       >
         {months.map((month) => (
-          <section key={month.key} className="flex flex-col gap-1.5">
-            <h3 className="text-sm font-semibold capitalize">{month.label}</h3>
+          // Une grille n'admet que des lignes et des groupes de lignes : le nom
+          // du mois est porté par le groupe, son affichage est décoratif.
+          <div
+            key={month.key}
+            role="rowgroup"
+            aria-label={month.label}
+            className="flex flex-col gap-1.5"
+          >
+            <div aria-hidden="true" className="text-sm font-semibold capitalize">
+              {month.label}
+            </div>
 
             <div role="row" className="grid grid-cols-7 gap-1">
               {weekdayHeaders.map((header) => (
@@ -279,7 +288,7 @@ export function AvailabilityGrid({
                 )}
               </div>
             ))}
-          </section>
+          </div>
         ))}
       </div>
 

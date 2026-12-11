@@ -462,6 +462,8 @@ export function CategoryPage() {
             ) : null}
           </div>
 
+          <h2 className="sr-only">{labels.voting.optionsHeading}</h2>
+
           {/*
             En choix unique, c'est la liste entière qui forme le groupe de
             radios : cocher ici décoche ailleurs, et un lecteur d'écran doit

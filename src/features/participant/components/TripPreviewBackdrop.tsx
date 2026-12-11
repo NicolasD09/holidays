@@ -12,7 +12,9 @@ import type { TripPreview } from '@/types/domain'
  */
 export function TripPreviewBackdrop({ preview }: { preview: TripPreview }) {
   return (
-    <PageShell className="pb-64 opacity-60">
+    // Pas d'opacité pour « reculer » l'arrière-plan : le texte passerait sous le
+    // contraste minimal. La feuille du JoinGate suffit à le mettre au second plan.
+    <PageShell className="pb-64">
       <header className="flex flex-col items-center gap-3 text-center">
         <span className="text-5xl" role="img" aria-hidden="true">
           {preview.cover_emoji ?? '🏖️'}

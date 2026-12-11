@@ -53,17 +53,18 @@ export function CategoryNav({
         )}
 
         {/*
-          Le compteur « 2/3 » est un raccourci visuel : sans nom explicite, un
-          lecteur d'écran annoncerait « lien, 2 sur 3 » sans dire où il mène.
+          Le compteur « 2/3 » est un raccourci visuel : seul, un lecteur d'écran
+          ne dirait pas où mène le lien. La destination s'ajoute au texte visible
+          au lieu de le remplacer, pour que la commande vocale le retrouve.
         */}
         <Link
           to={routes.trip(slug)}
-          aria-label={labels.categoryNav.backToHub}
           className={cn(buttonVariants({ variant: 'ghost' }), 'min-w-0 flex-1')}
         >
           <span className="truncate">
             {labels.categoryNav.position(index + 1, categories.length)}
           </span>
+          <span className="sr-only">{labels.categoryNav.backToHub}</span>
         </Link>
 
         {next ? (
