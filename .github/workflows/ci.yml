@@ -109,8 +109,20 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_DEV_PUBLISHABLE_KEY }}
 
   e2e:
-    name: Parcours complet (Playwright)
+    name: Parcours complet (Playwright) · ${{ matrix.project }}
     runs-on: ubuntu-latest
+    # Un job par projet : les deux tournent en parallèle au lieu de s'enchaîner.
+    # Chaque projet n'installe que son navigateur. Pas de `fail-fast` : si
+    # Safari casse, on veut quand même savoir si Chrome passe.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # WebKit : le moteur de Safari iOS, là où ça casse (doc 08 §8.5).
+          - project: mobile-safari
+            browser: webkit
+          - project: desktop-chrome
+            browser: chromium
     steps:
       - uses: actions/checkout@v5
 
@@ -122,10 +134,29 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      # WebKit d'abord : c'est le moteur de Safari iOS, là où ça casse
-      # (doc 08 §8.5).
+      - name: Version de Playwright
+        id: pw
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      # Le téléchargement du navigateur a pris 12 min un jour de réseau lent
+      # (36 s d'habitude). La clé suit la version de Playwright : changer de
+      # version invalide le cache.
+      - name: Cache des navigateurs
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-${{ matrix.browser }}
+
+      # Le cache ne couvre pas les paquets système (`apt`) : ils sont
+      # réinstallés dans tous les cas, mais sans retélécharger le navigateur.
       - name: Installer les navigateurs
-        run: npx playwright install --with-deps webkit chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Installer les dépendances système
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ matrix.browser }}
 
       # Même règle que le job `securite` : tolérant au fork, exigeant ailleurs.
       - name: Les secrets doivent être là
@@ -140,7 +171,7 @@ jobs:
 
       # Comme la suite de sécurité, le parcours parle au vrai `holidays-dev`.
       - name: Parcours complet
-        run: npx playwright test
+        run: npx playwright test --project=${{ matrix.project }}
         env:
           VITE_SUPABASE_URL: ${{ secrets.SUPABASE_DEV_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_DEV_PUBLISHABLE_KEY }}
@@ -148,6 +179,6 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: playwright-report/
           retention-days: 7
