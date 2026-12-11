@@ -16,10 +16,10 @@ import type { AvailabilityEntry } from '@/lib/scoring'
  * 1. **Un lot, pas une valeur.** Un glissement produit une liste de jours ; on
  *    l'applique et on l'annule en bloc. C'est cohérent avec le serveur, qui
  *    refuse le lot entier si un seul jour sort de la fenêtre (doc 13).
- * 2. **`onSettled` n'invalide pas les disponibilités.** Même raison que pour
- *    `myVotes` : ce cache porte l'état optimiste, le réinvalider ferait
- *    clignoter les cases qu'on vient de peindre. Les dispos des autres
- *    arrivent au rafraîchissement, jusqu'au temps réel du sprint 8.
+ * 2. **Les disponibilités ne sont relues qu'au premier jour peint.** Même
+ *    raison que pour `myVotes` : ce cache porte l'état optimiste, le
+ *    réinvalider ferait clignoter les cases qu'on vient de peindre. Les
+ *    dispos des autres arrivent par le temps réel.
  * 3. **La progression du sondage est invalidée.** Depuis le sprint 5, une
  *    catégorie dates compte comme traitée dès un jour peint : sans ça, le hub
  *    afficherait encore « À voter » pendant le `staleTime` (doc 14 §14.2).
@@ -53,6 +53,14 @@ export function useAvailability(categoryId: string, tripId: string, participantI
       toast.error(labels.availability.failed, {
         action: { label: labels.error.tryAgain, onClick: () => retry.current(drafts) },
       })
+    },
+
+    onSuccess: (_data, _drafts, context) => {
+      // Premier jour peint : en mode aveugle, la RLS ouvre maintenant les jours
+      // des autres, qu'il faut donc relire. Ensuite on ne relit plus.
+      if (!context.previous?.some((entry) => entry.participantId === participantId)) {
+        void queryClient.invalidateQueries({ queryKey: qk.availabilities(categoryId) })
+      }
     },
 
     onSettled: () => {
