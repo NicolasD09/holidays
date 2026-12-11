@@ -10,6 +10,8 @@
 
 > **Change, decided by the human on 2026-12-11:** no automatic purge. Task 7.5a is cancelled and migration `20260101001200_purge.sql` was removed; deletion stays manual (docs/07, ADR-010). Ignore every purge and `pg_cron` step below.
 
+> **Change, decided by the human:** no Sentry. Task 7.5c is cancelled: no `@sentry/react`, no `lib/monitoring.ts`, no `VITE_SENTRY_DSN`; ignore Review Focus 4 and 5. `@axe-core/playwright` is approved as a development dependency: do 7.2 with it.
+
 ## Global Constraints
 
 - Branch `sprint/09-mise-en-ligne` from `main` (`26c0c3d`). Never commit to `main`.
@@ -85,7 +87,7 @@ The database rules exist and are tested (`security.test.ts` §3, `02-rls.sql`). 
 
 The page already exists (`NotFoundPage`), and archived trips already land on it. Only check it against doc 05 É8 on a phone; no code expected.
 
-### c. Sentry (**needs a yes, question 1**)
+### c. Sentry (**cancelled**)
 
 **Files:** create `src/lib/monitoring.ts` + test; modify `main.tsx`, `RouteErrorBoundary.tsx`, `.env.example`.
 
@@ -112,14 +114,13 @@ export function reportError(error: unknown): void        // no-op until loaded
 
 **Tests:** e2e: the manifest is served, parses, and every icon it lists returns 200.
 
-## 7.2 Accessibility audit (**needs a yes, question 2**)
+## 7.2 Accessibility audit (axe approved)
 
 **Files:** create `e2e/accessibilite.spec.ts`; fix whatever it reports.
 
 - `@axe-core/playwright` (development only). Scan `/`, `/new`, `/mine`, join screen, hub, each category type, recap, settings, invalid link; light and dark.
 - Fail on `serious` and `critical`.
 - Manual: full keyboard pass; Lighthouse mobile accessibility ≥ 95.
-- If refused: Lighthouse and keyboard pass only, no automated guard.
 
 ## Oscar's Sprint 8 findings: include none
 
@@ -160,7 +161,7 @@ Nothing here starts before: a name (Q1), a domain (Q2), a `holidays-prod` Supaba
 
 ## Open questions
 
-1. **Add `@sentry/react`?** It is listed in doc 04 §4.2, but needs a Sentry account and DSN from you. Default: skip 7.5c, ship without monitoring.
-2. **Add `@axe-core/playwright`?** Docs 04/05 ask for an axe audit, but this package is not in doc 04 §4.2. Default: do not add it; manual audit.
+1. ~~Sentry~~ Answered: no.
+2. ~~axe~~ Answered: yes.
 3. **Product name (Q1)?** Default: keep "Vacances".
 4. **Domain and host (Q2)?** Default: Cloudflare Pages with its free address.
