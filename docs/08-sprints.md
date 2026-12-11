@@ -34,7 +34,7 @@ Ces actions me bloquent. Aucune ne prend plus de dix minutes, mais tant qu'elles
 | **Avant le sprint 0** | `git init`, créer le dépôt GitHub, m'autoriser à y pousser. **Le dossier n'est aujourd'hui pas versionné** — sans git, pas de branche, pas de PR, pas de retour en arrière possible. | tout le mode autonome |
 | **Avant le sprint 1** | Créer le projet Supabase `holidays-dev`, activer **Anonymous sign-ins**, me transmettre l'URL et la clé `anon` (publique par nature, elle va dans `.env.local`, ignoré par git). | sprints 1 → 9 |
 | **Après le sprint 2** | ⚑ **Utiliser l'app pour de vrai avec le groupe.** C'est le jalon le plus important du projet. | sprints 3 → 9 |
-| **Avant le sprint 9** | Créer le projet `holidays-prod`, un compte Netlify ou Vercel, et trancher Q1 (nom) et Q2 (domaine). | mise en ligne |
+| **Avant le sprint 10** | Créer le projet `holidays-prod` et un compte Cloudflare, et trancher Q1 (nom) et Q2 (domaine). | mise en ligne |
 
 ## 8.4 Enchaînement
 
@@ -287,10 +287,10 @@ Une seule catégorie (Destination), un seul mode de vote (approbation). Pas de h
 
 ---
 
-## Sprint 9 — Finition & mise en ligne
+## Sprint 9 — Finition
 
-**Objectif** : la v1 en production, sur une URL qu'on peut coller dans un groupe sans rougir.
-**Taille** : M · **Prérequis** : Q1 et Q2 tranchées, projet prod et hébergeur créés.
+**Objectif** : une v1 prête à mettre en ligne.
+**Taille** : M
 
 | Tâche | Réf. |
 |---|---|
@@ -299,14 +299,29 @@ Une seule catégorie (Destination), un seul mode de vote (approbation). Pas de h
 | Budget de performance en CI + découpage par route | 7.3 |
 | PWA : manifeste, icônes, installable | 7.4 |
 | Sentry, page « lien invalide » soignée | 7.5 |
-| Migrations appliquées sur `holidays-prod`, déploiement, domaine branché | — |
 
 **Recette**
 1. Activer le vote à l'aveugle sur un sondage neuf ; depuis un navigateur qui n'a pas voté, interroger l'API directement (requête fournie dans la PR) → **aucun vote d'autrui n'est renvoyé**.
 2. Voter → les scores apparaissent immédiatement.
 3. Lighthouse mobile : accessibilité ≥ 95, JS initial sous 200 Ko gzip (la CI échoue sinon).
 4. « Ajouter à l'écran d'accueil » sur iOS : l'icône et le nom sont corrects.
-5. Ouvrir l'URL de production sur le téléphone d'un pote : ça marche.
+
+---
+
+## Sprint 10 — Mise en ligne
+
+**Objectif** : la v1 en production, sur une URL qu'on peut coller dans un groupe sans rougir.
+**Taille** : S · **Prérequis** : projet `holidays-prod` et compte Cloudflare créés. Mise en ligne reportée à ta demande.
+
+| Tâche | Réf. |
+|---|---|
+| Configuration Cloudflare Workers et en-têtes HTTP | 10.1 |
+| Guide de déploiement (`docs/deploiement.md`) | 10.2 |
+| Migrations appliquées sur `holidays-prod`, déploiement, domaine branché (par toi) | — |
+
+**Recette**
+1. Ouvrir l'URL de production sur le téléphone d'un pote : ça marche.
+2. Recharger la page du récapitulatif : pas d'erreur.
 
 ---
 

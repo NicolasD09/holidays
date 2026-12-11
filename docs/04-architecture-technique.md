@@ -11,8 +11,8 @@
 │  Tailwind + shadcn/ui    │        │  Storage (images v2)           │
 └──────────────────────────┘        └────────────────────────────────┘
         │                                        ▲
-        └── hébergé sur Netlify / Vercel /        │
-            Cloudflare Pages (100 % statique)     │
+        └── hébergé sur Cloudflare Workers        │
+            (fichiers statiques seuls)            │
 ```
 
 Aucun serveur applicatif. Le client parle directement à Postgres via PostgREST, la sécurité étant intégralement portée par la RLS et les RPC (doc 03).
@@ -195,14 +195,14 @@ Les événements **invalident** les requêtes ; ils ne patchent pas le cache. La
 ```
 install → oxlint → tsc --noEmit → vitest run → vite build → playwright test
 ```
-Le déploiement est automatique depuis `main` (Netlify/Vercel), avec un déploiement de prévisualisation par PR. Les migrations Supabase sont appliquées manuellement (`supabase db push`) avant le déploiement du front qui en dépend.
+Le déploiement est automatique depuis `main` : Cloudflare Workers construit et publie les fichiers statiques (`wrangler.jsonc`, procédure dans `docs/deploiement.md`). Pas de prévisualisation par PR : elle serait construite avec les clés de production. Les migrations Supabase sont appliquées manuellement (`supabase db push`) avant le déploiement du front qui en dépend.
 
 ## 4.9 Configuration & environnements
 
 ```
-.env.local        VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+.env.local        VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY
 ```
-Deux projets Supabase : `holidays-dev` et `holidays-prod`. La clé `anon` est publique par nature — la sécurité repose exclusivement sur la RLS. **La clé `service_role` n'apparaît nulle part dans le front**, sous aucun prétexte.
+Deux projets Supabase : `holidays-dev` et `holidays-prod`. En production, ces deux variables sont des variables de build chez Cloudflare. La clé publiable (ex-`anon`) est publique par nature — la sécurité repose exclusivement sur la RLS. **La clé `service_role` n'apparaît nulle part dans le front**, sous aucun prétexte.
 
 ## 4.10 Performance
 
