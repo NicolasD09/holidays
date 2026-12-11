@@ -697,6 +697,16 @@ select chk_egal('suppression · aucune décision orpheline',
   (select count(*) from decisions where trip_id = current_setting('t.ftrip')::uuid), 0::bigint);
 set role authenticated;
 
+-- ═══════════════════════════════════ publication temps réel (sprint 8)
+
+reset role;
+-- La liste exacte : `budget_answers`, `trips` et `categories` n'y sont pas.
+select chk_egal('temps réel · tables publiées',
+  (select string_agg(tablename::text, ',' order by tablename::text)
+   from pg_publication_tables where pubname = 'supabase_realtime'),
+  'availabilities,decisions,options,participants,votes');
+set role authenticated;
+
 -- ═══════════════════════════════════ verdict
 
 reset role;
