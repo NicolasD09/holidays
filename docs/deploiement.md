@@ -4,12 +4,20 @@ L'application est un ensemble de fichiers statiques servis par **Cloudflare Work
 
 Toutes les étapes ci-dessous se font à la main, par toi.
 
+## 0. Fusionner dans `main`
+
+Cloudflare déploie la branche `main` : tant que les sprints 9 et 10 n'y sont pas, il n'y a rien à mettre en ligne.
+
+- [ ] Vérifier que les contrôles GitHub sont verts sur les deux pull requests.
+- [ ] Fusionner le sprint 9 (`sprint/09-mise-en-ligne`) dans `main`, puis le sprint 10 (`sprint/10-mise-en-ligne`).
+
 ## 1. La base de production
 
 - [ ] Sur supabase.com, créer le projet `holidays-prod`.
 - [ ] Authentication → activer **Anonymous sign-ins**.
-- [ ] Dans le dépôt :
+- [ ] Dans le dépôt, te connecter à Supabase, puis relier le dépôt à la production. `link` te demande le **mot de passe de la base de `holidays-prod`** (celui choisi à la création du projet ; il se réinitialise dans Project Settings → Database) :
   ```bash
+  npx supabase login
   npx supabase link --project-ref <ref-prod>
   npx supabase migration list --linked
   npx supabase db push
@@ -49,4 +57,4 @@ Le DNS du domaine doit être géré par Cloudflare. Ensuite : le Worker → Sett
 
 Tableau de bord Cloudflare → le Worker → **Deployments** → version précédente → **Rollback**. Cela ne revient pas sur les migrations de la base.
 
-Les libellés du tableau de bord Cloudflare n'ont pas été vérifiés sur un vrai compte : ajuster ce guide au premier déploiement.
+**Non vérifié :** les libellés des menus Cloudflare et Supabase cités dans ce guide (Workers & Pages, Build variables, Domains & Routes, Deployments, Rollback, Anonymous sign-ins…) n'ont pas été vérifiés sur de vrais comptes. S'ils diffèrent, ajuster ce guide au premier déploiement.
