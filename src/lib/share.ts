@@ -24,6 +24,14 @@ export function shareMessage(title: string, url: string): string {
   return `${labels.share.message(title)}\n${url}`
 }
 
+/**
+ * Message de relance : un constat et le lien. Tous les manquants sont nommés,
+ * sans délai ni injonction (RM-15).
+ */
+export function reminderMessage(title: string, missingNames: string[], url: string): string {
+  return `${labels.remind.message(title, missingNames)}\n${url}`
+}
+
 export function canShareNatively(): boolean {
   return typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 }

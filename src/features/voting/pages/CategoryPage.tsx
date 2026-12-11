@@ -5,6 +5,7 @@ import { useTripContext } from '@/app/layouts/tripContext'
 import { NotFoundPage } from '@/app/pages/NotFoundPage'
 import { PageShell } from '@/components/common/PageShell'
 import { ParticipationList } from '@/components/common/ParticipationList'
+import { RemindButton } from '@/components/common/RemindButton'
 import {
   EmptyState,
   ErrorState,
@@ -14,7 +15,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { listParticipants } from '@/features/participant/api/listParticipants'
 import { fetchTripProgress } from '@/features/trip/api/tripProgress'
-import { splitParticipation } from '@/features/trip/hub-navigation'
+import { missingParticipants, splitParticipation } from '@/features/trip/hub-navigation'
 import { listAvailabilities } from '@/features/voting/api/availabilities'
 import { fetchCategoryResults } from '@/features/voting/api/categoryResults'
 import { addOption, listOptions } from '@/features/voting/api/options'
@@ -174,9 +175,22 @@ export function CategoryPage() {
 
   const participationPanel =
     single && progress.data ? (
-      <ParticipationList
-        {...splitParticipation(categories, progress.data, participants.data ?? [])}
-      />
+      <>
+        <ParticipationList
+          {...splitParticipation(categories, progress.data, participants.data ?? [])}
+        />
+        <RemindButton
+          isOrganizer={participant.is_organizer}
+          title={preview.title}
+          slug={slug}
+          missing={missingParticipants(
+            categories,
+            progress.data,
+            participants.data ?? [],
+            participant.id,
+          )}
+        />
+      </>
     ) : null
 
   /*

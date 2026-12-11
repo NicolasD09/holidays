@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shareMessage, tripUrl } from '@/lib/share'
+import { reminderMessage, shareMessage, tripUrl } from '@/lib/share'
 
 describe('partage du lien', () => {
   it('construit une URL absolue à partir de l’origine réelle', () => {
@@ -19,5 +19,22 @@ describe('partage du lien', () => {
 
     expect(message).toContain('Vacances test')
     expect(message.endsWith('https://exemple.test/t/abc123')).toBe(true)
+  })
+})
+
+describe('message de relance', () => {
+  const message = reminderMessage(
+    'Vacances',
+    ['Ana', 'Bilal', 'Chloé', 'Dina', 'Elio'],
+    'https://exemple.test/t/abc123',
+  )
+
+  it('nomme tous les manquants et finit par le lien', () => {
+    expect(message).toContain('Ana, Bilal, Chloé, Dina et Elio')
+    expect(message.endsWith('https://exemple.test/t/abc123')).toBe(true)
+  })
+
+  it('reste factuel : ni urgence, ni délai (RM-15)', () => {
+    expect(message).not.toMatch(/urgent|retard|délai|avant le|dernier|vite/i)
   })
 })

@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useTripContext } from '@/app/layouts/tripContext'
 import { PageShell } from '@/components/common/PageShell'
+import { RemindButton } from '@/components/common/RemindButton'
+import { ShareSheet } from '@/components/common/ShareSheet'
 import { ParticipantAvatar } from '@/components/common/ParticipantAvatar'
 import { ParticipationList } from '@/components/common/ParticipationList'
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/StateBlock'
@@ -11,7 +13,6 @@ import { listParticipants } from '@/features/participant/api/listParticipants'
 import { fetchTripProgress } from '@/features/trip/api/tripProgress'
 import { CategoryCard } from '@/features/trip/components/CategoryCard'
 import { useDecisions } from '@/features/trip/hooks/useCategoryClosure'
-import { ShareSheet } from '@/features/trip/components/ShareSheet'
 import {
   countDone,
   missingParticipants,
@@ -153,6 +154,13 @@ export function TripHubPage() {
       </section>
 
       <ParticipationList {...participation} />
+
+      <RemindButton
+        isOrganizer={participant.is_organizer}
+        title={preview.title}
+        slug={slug}
+        missing={missing}
+      />
 
       {participant.is_organizer && noOptionsAnywhere ? (
         <p className="rounded-[var(--radius-card)] border border-border bg-surface-2 p-3 text-sm">

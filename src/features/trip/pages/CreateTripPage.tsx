@@ -16,7 +16,7 @@ import {
 } from '@/features/trip/components/category-catalogue'
 import { CategoryPicker } from '@/features/trip/components/CategoryPicker'
 import { EmojiPicker } from '@/features/trip/components/EmojiPicker'
-import { ShareSheet } from '@/features/trip/components/ShareSheet'
+import { ShareSheet } from '@/components/common/ShareSheet'
 import { toUserMessage } from '@/lib/errors'
 import { labels } from '@/lib/labels'
 import { routes } from '@/lib/routes'

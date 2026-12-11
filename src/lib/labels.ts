@@ -353,6 +353,22 @@ export const labels = {
     missing: 'Pas encore répondu',
   },
 
+  remind: {
+    cta: 'Relancer',
+    title: 'Message pour le groupe',
+    body: 'Copie-le et colle-le dans la conversation. L’application n’envoie rien.',
+    copy: 'Copier le message',
+    copied: 'Message copié',
+    close: 'Fermer',
+    message: (title: string, names: string[]) => {
+      const list =
+        names.length === 1
+          ? names[0]
+          : `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`
+      return `Pour « ${title} », il manque encore l’avis de ${list}. C’est par ici 👉`
+    },
+  },
+
   hub: {
     /**
      * Bandeau de progression. Aucune formulation ne doit suggérer du retard :
