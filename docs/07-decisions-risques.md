@@ -56,6 +56,12 @@
 **Contrepartie retenue** : l'app affiche la **participation** (« 5 sur 8 ont répondu », et qui manque) — une information factuelle qui suffit à déclencher une relance humaine, sans injonction ni compte à rebours.
 **Alternative écartée** : date limite optionnelle et désactivée par défaut. Rejetée : une option existante finit par être activée, et il faudrait quand même spécifier et coder tous les états de dépassement.
 
+### ADR-010 — Aucune suppression automatique
+**Statut** : accepté. Décidé par l’humain le 2026-12-11.
+**Décision** : aucun sondage n’est archivé ni supprimé automatiquement. La suppression reste manuelle, par l’organisateur (zone sensible des réglages).
+**Conséquences** : ✅ aucune donnée ne disparaît sans qu’on l’ait demandé. ❌ les sondages abandonnés restent en base.
+**Alternative écartée** : purge `pg_cron` (archivage à 180 jours, suppression à 365).
+
 ## 7.2 Risques
 
 | # | Risque | Impact | Prob. | Atténuation |
@@ -65,7 +71,7 @@
 | R3 | Policies RLS erronées → fuite de données entre sondages | Élevé | Moyenne | Tests d'isolation obligatoires à chaque nouvelle table ; aucune mise en ligne sans les 4 tests de sécurité verts |
 | R4 | Perte d'identité (navigateur nettoyé, mode privé, changement de téléphone) | Moyen | Élevée | Revendication d'identité, fusion de doublons, avertissement en navigation privée |
 | R5 | Complexité de la grille de dispos (lot 3) supérieure à l'estimation | Moyen | Élevée | Repli possible : v0 de la catégorie dates en simple approbation sur des créneaux proposés à la main |
-| R6 | Dépassement du tier gratuit Supabase | Faible | Faible | Purge automatique, plafonds par sondage, pas de stockage d'images en v1 |
+| R6 | Dépassement du tier gratuit Supabase | Faible | Faible | Suppression manuelle des sondages, plafonds par sondage, pas de stockage d'images en v1 |
 | R7 | Motivation du développeur qui s'épuise avant la v1 | Élevé | Moyenne | Lots courts et déployables ; le lot 1 apporte déjà de la valeur ; les lots 3+ sont facultatifs |
 | R8 | Vote à l'aveugle mal compris par les participants (« pourquoi je ne vois rien ? ») | Faible | Moyenne | Bandeau explicite dans la catégorie ; désactivé par défaut |
 | R9 | Abandon de Supabase ou changement de tarification | Élevé | Faible | Schéma Postgres standard, migrations versionnées : réhébergeable sur un Postgres classique, seule l'auth serait à réécrire |

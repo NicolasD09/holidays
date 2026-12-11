@@ -202,6 +202,7 @@ export const labels = {
         : left === 1
           ? 'Il te reste 1 choix.'
           : `Il te reste ${left} choix.`,
+    optionsHeading: 'Les propositions',
     blindNotice: 'Vote à l’aveugle : les résultats apparaîtront après ton vote.',
     resort: 'Reclasser',
     progress: (voted: number, total: number) =>

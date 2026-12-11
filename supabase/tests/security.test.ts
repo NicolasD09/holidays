@@ -318,6 +318,45 @@ describe.skipIf(!configured)(`Sécurité RLS · ${supabaseUrl}`, () => {
       expect(entry).toEqual({ respondents: [trip.participantId], count: 1 })
     })
 
+    it('cache les disponibilités d’autrui tant qu’on n’a rien peint', async () => {
+      const { data: category, error } = await trip.client
+        .from('categories')
+        .insert({
+          trip_id: trip.tripId,
+          kind: 'dates',
+          label: 'Dates',
+          vote_mode: 'availability',
+          window_start: '2027-07-01',
+          window_end: '2027-07-31',
+          nights: 7,
+          position: 1,
+        })
+        .select('id')
+        .single()
+      expect(error).toBeNull()
+      const categoryId = category!.id
+
+      const paint = async (client: typeof guest, day: string) => {
+        const result = await client.rpc('app_set_availability', {
+          p_category: categoryId,
+          p_days: [{ day, status: 'yes' }],
+        })
+        expect(result.error).toBeNull()
+      }
+      const others = () =>
+        guest
+          .from('availabilities')
+          .select('*')
+          .eq('category_id', categoryId)
+          .eq('participant_id', trip.participantId)
+
+      await paint(trip.client, '2027-07-10')
+      expect((await others()).data).toHaveLength(0)
+
+      await paint(guest, '2027-07-11')
+      expect((await others()).data).toHaveLength(1)
+    })
+
     it('ouvre les résultats dès le premier vote, et pas avant', async () => {
       await castVote(guest, trip.optionIds[0]!, 1)
 

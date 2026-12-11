@@ -68,4 +68,17 @@ describe('DangerZone', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
+
+  it('pendant la suppression, rien ne se clique et Échap ne ferme pas', async () => {
+    const { rerender } = render(
+      <DangerZone tripTitle="Vacances test" pending={false} onDelete={vi.fn()} />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: labels.danger.deleteCta }))
+    rerender(<DangerZone tripTitle="Vacances test" pending onDelete={vi.fn()} />)
+
+    expect(screen.getByRole('button', { name: labels.danger.deleting })).toBeDisabled()
+    expect(screen.getByRole('button', { name: labels.danger.cancel })).toBeDisabled()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
 })

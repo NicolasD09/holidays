@@ -18,7 +18,7 @@
 - `brouillon` : créé, pas encore partagé. Seul l'organisateur y accède.
 - `ouvert` : lien actif, on rejoint et on vote.
 - `clôturé` : toutes les catégories sont tranchées. Lecture seule + page récap.
-- `archivé` : masqué, purgeable.
+- `archivé` : masqué. Aucun passage automatique à cet état (ADR-010).
 
 **Catégorie** : `ouverte` → `clôturée`
 Une catégorie clôturée fige ses votes (lecture seule) et expose une décision.
@@ -168,7 +168,7 @@ Chaque participant saisit **le budget maximum** qu'il peut mettre (entier, en eu
 **RM-09** — Le mode aveugle tombe automatiquement à la clôture de la catégorie.
 **RM-10** — Les agrégats budget ne sont exposés qu'à partir de 3 répondants.
 **RM-11** — Le lien de partage contient un identifiant à haute entropie (≥ 64 bits). Il n'est jamais indexable : les pages de sondage portent `noindex, nofollow`.
-**RM-12** — Un sondage sans activité depuis 180 jours est marqué archivé ; sans activité depuis 365 jours, il est supprimé définitivement. Averti au moment de la création (mention légère) et rappelé dans les réglages.
+**RM-12** — Aucun sondage n’est archivé ni supprimé automatiquement. La suppression est manuelle, par l’organisateur, depuis les réglages (décision du 2026-12-11, ADR-010).
 **RM-13** — Le premier participant d'un sondage en est l'organisateur. Le rôle est transférable à un autre participant (P2).
 **RM-14** — Le nombre de participants par sondage est plafonné à 50, celui des propositions par catégorie à 100 — garde-fous anti-abus, pas des limites produit.
 **RM-15** — **Aucun mécanisme d'échéance.** Ni date limite, ni compte à rebours, ni rappel automatique, ni signalement de retard. Une catégorie reste ouverte jusqu'à ce que l'organisateur la clôture volontairement (RM-04). La seule relance possible est un message que l'organisateur choisit d'envoyer lui-même (C6).

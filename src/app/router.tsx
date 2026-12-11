@@ -1,7 +1,6 @@
 import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
 import { RootLayout } from '@/app/layouts/RootLayout'
-import { TripLayout } from '@/app/layouts/TripLayout'
 import { NotFoundPage } from '@/app/pages/NotFoundPage'
 
 /**
@@ -11,19 +10,25 @@ import { NotFoundPage } from '@/app/pages/NotFoundPage'
  * lien pour voter télécharge aussi l'écran de création, les réglages, la zone
  * sensible et le récapitulatif — du code qu'il n'atteindra peut-être jamais.
  *
- * **Ce qui reste chargé d'entrée, et pourquoi.**
+ * Seuls `RootLayout` et `NotFoundPage` restent chargés d'entrée : la coquille
+ * et le filet. Les charger à la demande ferait clignoter la page pour
+ * économiser deux kilo-octets.
  *
- * - `RootLayout` et `NotFoundPage` : la coquille et le filet. Les charger à la
- *   demande ferait clignoter la page pour économiser deux kilo-octets.
- * - `TripLayout` : c'est la porte d'entrée réelle du produit — *« le lien est
- *   le produit »* (doc 07 Q2). Le rendre paresseux ajouterait une cascade de
- *   trois requêtes sur le chemin le plus fréquenté, pour alléger `/` qui l'est
- *   beaucoup moins. Mauvais échange.
+ * `TripLayout` est paresseux lui aussi : il entraîne Supabase et zod, la
+ * moitié du poids initial, dont `/`, `/new` et `/mine` n'ont pas besoin pour
+ * s'afficher. Sur un lien d'invitation — *« le lien est le produit »*
+ * (doc 07 Q2) — son téléchargement part tout de suite, sans attendre React.
  *
- * Les écrans, eux, sont des feuilles : chacun part dans son propre morceau.
  * Les frontières d'attente vivent dans les deux layouts, pour que l'entête du
  * sondage ne disparaisse pas pendant qu'un écran se charge.
  */
+
+const loadTripLayout = () => import('@/app/layouts/TripLayout')
+if (window.location.pathname.startsWith('/t/')) void loadTripLayout()
+
+const TripLayout = lazy(async () => ({
+  default: (await loadTripLayout()).TripLayout,
+}))
 
 const HomePage = lazy(async () => ({
   default: (await import('@/features/trip/pages/HomePage')).HomePage,

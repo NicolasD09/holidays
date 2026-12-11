@@ -1,0 +1,13 @@
+{
+  "name": "Vacances",
+  "short_name": "Vacances",
+  "lang": "fr",
+  "start_url": "/mine",
+  "display": "standalone",
+  "theme_color": "#0d7f8c",
+  "background_color": "#0d6b76",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

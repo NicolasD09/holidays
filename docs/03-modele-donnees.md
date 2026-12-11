@@ -455,19 +455,9 @@ Publication `supabase_realtime` sur : `votes`, `options`, `comments`, `participa
 - `budget_answers` est **exclue** de la publication (confidentialité).
 - Chaque événement reçu invalide la clé TanStack Query correspondante plutôt que de patcher le cache à la main (voir doc 04).
 
-## 3.11 Cycle de vie & purge
+## 3.11 Cycle de vie
 
-```sql
--- pg_cron, tous les jours à 4h
-select cron.schedule('archive-stale-trips', '0 4 * * *', $$
-  update trips set status = 'archived'
-   where status in ('open','closed') and last_activity_at < now() - interval '180 days';
-  delete from trips
-   where status = 'archived' and last_activity_at < now() - interval '365 days';
-$$);
-```
-
-Les suppressions en cascade nettoient l'ensemble des données rattachées. Les utilisateurs anonymes `auth.users` orphelins sont purgés par un job distinct.
+Aucune purge automatique (ADR-010). L’organisateur supprime son sondage depuis les réglages ; les suppressions en cascade nettoient l’ensemble des données rattachées.
 
 ## 3.12 Migrations
 

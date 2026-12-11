@@ -135,7 +135,7 @@ Le lot le plus dense : composant sur mesure + algorithme.
 | 7.2 | Audit a11y axe-core + corrections | 3 |
 | 7.3 | Budget de performance en CI + découpage par route | 2 |
 | 7.4 | PWA : manifeste, icônes, installable | 2 |
-| 7.5 | Sentry + purge pg_cron + page « lien invalide » soignée | 1 |
+| 7.5 | Sentry + page « lien invalide » soignée | 1 |
 
 ---
 

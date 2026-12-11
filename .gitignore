@@ -37,3 +37,6 @@ supabase/.temp
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Cloudflare (wrangler)
+.wrangler
